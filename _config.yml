@@ -27,3 +27,5 @@ exclude:
   - Gemfile.lock
   - vendor
   - .bundle
+  - og.png
+  - assets/scene.js

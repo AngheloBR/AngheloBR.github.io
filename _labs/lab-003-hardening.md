@@ -14,9 +14,9 @@ card_is_lab: true
 card_filters: "debian lab security hardening"
 card_tags: ["debian", "security", "hardening"]
 card_title: "Hardening Debian"
-card_desc: "Initial hardening checklist for a Debian 13 server: users, sudo, SSH, firewall and automatic updates. The base of the Basic tier."
+card_desc: "Initial hardening checklist for a Debian 13 server: users, sudo, SSH, firewall and automatic updates."
 card_title_es: "Hardening Debian"
-card_desc_es: "Checklist inicial de hardening para un servidor Debian 13: usuarios, sudo, SSH, firewall y actualizaciones automáticas. La base del plan Basic."
+card_desc_es: "Checklist inicial de hardening para un servidor Debian 13: usuarios, sudo, SSH, firewall y actualizaciones automáticas."
 ---
 
 ## <span class="step-num">Resumen</span> Checklist de seguridad
