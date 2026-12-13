@@ -123,3 +123,30 @@ figure{container-type:inline-size}
  #terminal{bottom:19%;top:42px;gap:5px;padding:9px 11px}
  .panel:has(#terminal:not([hidden])){min-height:385px}
 }
+#terminal .fetch{font:12px/1.2 var(--font-mono);margin:1px 0}
+#terminal .fetch>div{display:grid;grid-template-columns:14ch 1fr}
+#terminal .swirl{color:#ff5783;white-space:pre;font-weight:500;line-height:1.2}
+#terminal .fetch strong{color:#ff7997;font-weight:500}
+#terminal .palette{display:flex;align-items:center;margin:3px 0}
+#terminal .palette i{width:2ch;height:10px;font:inherit}
+@container(max-width:495px){
+ #terminal .fetch{font-size:11px}
+ #terminal .suggestions{gap:4px}
+ #terminal .suggestions button{font-size:11px;padding:6px}
+ .panel:has(#terminal:not([hidden])){min-height:485px}
+}
+@container(max-width:405px){
+ #terminal .fetch>div{grid-template-columns:11ch 1fr}
+ #terminal .swirl{font-size:9px;line-height:1.46}
+ #terminal .suggestions button:first-child{flex:1 0 100%}
+}
+#terminal:has(.fetch){gap:5px;padding-block:8px}
+@container(min-width:496px) and (max-width:570px){
+ #terminal:has(.fetch){inset:11% 5% 18%}
+ #terminal .fetch{font-size:11px}
+}
+@container(max-width:350px){
+ #terminal .fetch{font-size:10.5px}
+ #terminal .fetch>div{grid-template-columns:11.5ch 1fr}
+ .panel:has(.fetch):has(#terminal:not([hidden])){min-height:480px}
+}

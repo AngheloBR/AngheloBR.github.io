@@ -28,26 +28,124 @@
   let node=0,opened=false,deploy=on=>{terminal.hidden=!on};
   const sessions=names.map(()=>[]);
   function prompt(){return 'anghelo@'+host()+':~$'}
-  function refresh(){
+  // Simulated guest inventory. No device information is read from the visitor.
+  const machines=[
+    ['AMD EPYC 9554',8,16,1.84,80,12,18],
+    ['Intel Xeon Platinum 8480+',16,32,3.21,120,21,31],
+    ['AMD EPYC 9654',32,64,8.68,256,43,47],
+    ['AMD EPYC 9754',24,128,26.73,8192,2351,64]
+  ];
+  const boot=Date.now();
+  const swirl=[
+    '    .----.   ',
+    '  /´     `-. ',
+    ' /   .--.   |',
+    '|   /    |  |',
+    '|  |   .´  / ',
+    '|   \\  `--´  ',
+    ' \\   `-._    ',
+    '  `-.        ',
+    '     `--.    ',
+    ''
+  ];
+  function fastfetch(){
+    const [cpu,cores,ram,used,size,taken,days]=machines[node];
+    const mins=days*1440+167+node*83+Math.floor((Date.now()-boot)/60000);
+    const user='anghelo@'+host();
+    if(figure.clientWidth<420)return [
+      user,'─'.repeat(user.length),
+      'OS: Debian 13 x86_64','Host: KVM / QEMU',
+      'Kernel: 6.12.41-amd64',
+      'Uptime: '+Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h '+mins%60+'m',
+      'Shell: bash 5.2',
+      'CPU: '+cpu.replace('Intel Xeon Platinum','Xeon')+' ('+cores+')',
+      'Memory: '+used.toFixed(1)+' / '+ram+' GiB',
+      'Disk: '+taken+' / '+size+' GiB','palette'
+    ].join('\n');
+    return [
+      user,'─'.repeat(user.length),
+      'OS: Debian GNU/Linux 13 (trixie) x86_64',
+      'Host: KVM / QEMU (Q35)',
+      'Kernel: Linux 6.12.41+deb13-amd64',
+      'Uptime: '+Math.floor(mins/1440)+' days, '+Math.floor(mins%1440/60)+' hours, '+mins%60+' mins',
+      'Shell: bash 5.2',
+      'CPU: '+cpu+' ('+cores+' vCPU)',
+      'Memory: '+used.toFixed(2)+' GiB / '+ram+' GiB ('+Math.round(100*used/ram)+'%)',
+      'Disk (/): '+taken+' GiB / '+size+' GiB · ext4',
+      'palette'
+    ].join('\n');
+  }
+  let pending;
+  function renderEntry([cmd,result],animate){
+    const fetchMode=cmd==='fastfetch'||cmd==='refresh';
+    const line=document.createElement('b');
+    line.textContent=prompt()+' '+cmd+'\n';
+    const block=document.createElement('div');
+    if(fetchMode)block.className='fetch';
+    log.append(line,block);
+    const rows=result.split('\n');
+    let i=0;
+    function next(){
+      const text=rows[i];
+      const row=document.createElement('div');
+      if(fetchMode){
+        const mark=document.createElement('span');
+        mark.className='swirl';
+        mark.setAttribute('aria-hidden','true');
+        mark.textContent=swirl[i]||'';
+        const value=document.createElement('span');
+        if(text==='palette'){
+          value.className='palette';
+          for(const color of ['#596371','#ff6179','#b8ed72','#ffd479','#79acff','#dba4ff','#7fdfdb','#eff3f6']){
+            const chip=document.createElement('i');
+            chip.style.background=color;
+            value.append(chip);
+          }
+        }else{
+          const split=i<2?text.length:text.indexOf(':')+1;
+          const key=document.createElement('strong');
+          key.textContent=text.slice(0,split);
+          value.append(key,document.createTextNode(text.slice(split)));
+        }
+        row.append(mark,value);
+      }else row.textContent=text;
+      block.append(row);
+      i++;
+    }
+    if(!animate||reduced.matches||rows.length===1){
+      while(i<rows.length)next();
+      return;
+    }
+    log.setAttribute('aria-busy','true');
+    function tick(){
+      const follow=log.scrollHeight-log.clientHeight-log.scrollTop<8;
+      next();
+      if(follow)log.scrollTop=log.scrollHeight;
+      if(i<rows.length)pending=setTimeout(tick,fetchMode?112:85);
+      else log.removeAttribute('aria-busy');
+    }
+    tick();
+  }
+  function refresh(animate=false){
+    clearTimeout(pending);
+    log.removeAttribute('aria-busy');
     toggle.textContent=opened?tr('Cerrar consola','Close console'):tr('Consola KVM','KVM console');
     terminal.querySelector('.title span:last-child').textContent=tr('SIMULACIÓN','SIMULATION');
     terminal.querySelector('label').textContent=prompt();
     log.replaceChildren();
     if(!sessions[node].length&&!sessions[node].cleared)log.textContent=tr('Prueba un comando o escribe help.','Try a command or type help.');
-    for(const [cmd,result] of sessions[node]){
-      const b=document.createElement('b');b.textContent=prompt()+' '+cmd+'\n';
-      log.append(b,document.createTextNode(result+'\n'));
-    }
+    const history=sessions[node];
+    history.forEach((entry,i)=>renderEntry(entry,animate===true&&i===history.length-1));
     log.scrollTop=log.scrollHeight;
     const options=terminal.querySelector('.suggestions');
     options.replaceChildren();
-    for(const cmd of [commands[node][0],'help','clear']){
+    for(const cmd of [commands[node][0],'fastfetch','help','clear']){
       const button=document.createElement('button');button.textContent=cmd;
       button.onclick=()=>run(cmd);options.append(button);
     }
   }
   function run(raw){
-    const cmd=raw.trim().replace(/\s+/g,' ');
+    const cmd=raw.toLowerCase().trim().replace(/\s+/g,' ');
     input.value='';
     if(!cmd)return;
     if(cmd==='exit'){toggle.click();return}
@@ -56,17 +154,17 @@
     else{
       const basic=new Map([
         ['whoami','anghelo'],['hostname',host()],['pwd','/home/anghelo'],
-        ['ls','labs/  projects/'],['neofetch','Debian GNU/Linux 13 · KVM\n'+host()+' · x86_64'],
+        ['ls','labs/  projects/'],
         ['about',tr('Jaren Bailon · Administración de servidores Linux','Jaren Bailon · Linux server administration')],
         ['labs',Array.from(document.querySelectorAll('.entry h3'),el=>el.textContent).join('\n')],
         ['projects','nobusy · nosleep · nodirt · nostray'],
         ['skills','Linux · Python · Bash · Git · Rust ('+tr('aprendiendo','learning')+')'],
-        ['help',commands[node].join('  /  ')+'\nwhoami  hostname  pwd  ls  neofetch\nabout  labs  projects  skills  clear  exit']
+        ['help',commands[node].join('  /  ')+'\nwhoami  hostname  pwd  ls  fastfetch  refresh\nabout  labs  projects  skills  clear  exit']
       ]);
-      const result=output[node][commands[node].indexOf(cmd)]??basic.get(cmd)??tr('Comando no disponible. Prueba help.','Unavailable command. Try help.');
+      const result=(cmd==='fastfetch'||cmd==='refresh')?fastfetch():output[node][commands[node].indexOf(cmd)]??basic.get(cmd)??tr('Comando no disponible. Prueba help.','Unavailable command. Try help.');
       history.push([cmd,result]);if(history.length>30)history.shift();
     }
-    refresh();
+    refresh(true);
   }
   terminal.querySelector('form').onsubmit=e=>{e.preventDefault();run(input.value)};
   toggle.onclick=()=>{
