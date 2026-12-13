@@ -89,6 +89,11 @@
     box(panel,steel,-.96,0,.13,.43,.34,.05);
     box(panel,black,-.96,0,.16,.35,.265,.025);
     for(const j of [-1,0,1])box(panel,silver,-.96+j*.096,j===0 ? .05:-.036,.187,.032,.105,.036);
+    // Molded power plug with a ribbed strain relief.
+    box(panel,rubber,-.96,0,.283,.326,.252,.24);
+    box(panel,dark,-.96,0,.397,.282,.207,.06);
+    round(panel,rubber,-.96,0,.471,.087,.132);
+    for(let k=0;k<3;k++)round(panel,steel,-.96,0,.434+k*.036,.091-k*.006,.012);
     box(panel,light,-1.15,.183,.145,.062,.025,.025);
     // Stacked USB ports and a recessed serial connector.
     box(panel,black,-.055,0,.092,1.15,.45,.035);
@@ -224,6 +229,42 @@
     box(rack,steel,2.555,y,z,.03,.11,.49);
     for(const dz of [-.174,.174])box(rack,black,2.574,y,z+dz,.018,.048,.055);
   }
+  // Rear power strip. Each cable has a fixed lower plug and a sliding upper plug.
+  const jacket=mat(0x343940,14);
+  box(rack,dark,1.22,-1.725,-1.728,2.05,.398,.26);
+  box(rack,black,1.22,-1.725,-1.87,1.979,.332,.047);
+  const cords=trays.map((tray,i)=>{
+    const x=2.02-i*.337, y=tray.position.y;
+    box(rack,steel,x,-1.725,-1.906,.296,.266,.043);
+    box(rack,rubber,x,-1.725,-1.982,.234,.21,.137);
+    round(rack,jacket,x,-1.725,-2.071,.082,.103);
+    const bend=travel=>{
+      const curve=new T.CatmullRomCurve3([
+        [.96,y,-1.86+travel],[.96,y,-2.045+travel*.82],
+        [1.01,y-.033,-2.205+travel*.24],
+        [x,y-.198,-2.36],[x,-1.543,-2.36],
+        [x,-1.69,-2.284],[x,-1.725,-2.108]
+      ].map(p=>new T.Vector3(...p)));
+      return new T.TubeGeometry(curve,48,.055,10,false);
+    };
+    // Interpolate the two poses without allocating geometry while dragging.
+    const geometry=bend(0), extended=bend(.5);
+    for(const attr of ['position','normal'])geometry.morphAttributes[attr]=[extended.attributes[attr]];
+    const cord=place(rack,geometry,jacket,0,0,0);
+    cord.material=jacket.clone();
+    cord.material.morphTargets=true;
+    cord.material.morphNormals=true;
+    return cord;
+  });
+  box(rack,light,.739,-1.723,-1.918,.065,.15,.036);
+  round(rack,steel,.466,-1.72,-1.915,.13,.074);
+  round(rack,rubber,.466,-1.72,-2.003,.099,.164);
+  wire(rack,[[.466,-1.72,-2.06],[.466,-1.72,-2.27],[.29,-1.72,-2.46],
+    [-.02,-1.749,-2.53],[-.138,-1.84,-2.54],[-.138,-1.96,-2.54]],jacket,.073);
+  for(const [material,radius,y] of [[steel,.245,-1.965],[black,.193,-1.936],[rubber,.129,-1.911]]){
+    const collar=round(rack,material,-.138,y,-2.54,radius,.04);
+    collar.rotation.x=0;
+  }
   scene.add(new T.HemisphereLight(0xf5faff,0x969ba4,1.12));
   for(const [x,y,z,col,power] of [[3,7,5,0xffffff,.87],[-5,3,-4,0xccff76,1.4],[5,1,-4,0xc4defe,.61]]){
     const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l);
@@ -232,7 +273,10 @@
   const depths=[.5,0,0,0];
   function draw(){
     rack.rotation.y=spin;
-    trays.forEach((t,i)=>t.position.z=depths[i]);
+    trays.forEach((t,i)=>{
+      t.position.z=depths[i];
+      cords[i].morphTargetInfluences[0]=depths[i]*2;
+    });
     renderer.render(scene,camera);
   }
   function animate(target){
