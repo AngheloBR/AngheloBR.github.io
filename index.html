@@ -1,55 +1,74 @@
 ---
 layout: base
 lang: es
-title: "Jaren Bailon · Laboratorios Linux"
-description: "Prácticas de Debian, redes y almacenamiento, y herramientas de terminal en Rust de Jaren Bailon."
+i18n: true
+title: "Jaren Bailón · Linux Homelab"
+description: "Mi laboratorio virtual de servidores Debian en KVM, prácticas de Linux y herramientas de terminal."
 css: [/assets/home.css]
-js: [/assets/site.js, /assets/home.js]
+js: [/assets/site.js, /assets/home.js, /assets/rack.js]
 ---
-<div class="wrap">
-<header><a class="logo" href="#"><b>&gt;_</b> AngheloBR</a>
-<nav><a href="#labs">Laboratorios</a><a href="#tools">Herramientas</a><a href="https://github.com/AngheloBR">GitHub ↗</a><button aria-label="Cambiar tema" onclick="toggleTheme()">◐</button></nav></header>
+<div class="shell">
+<header>
+<a class="identity" href="#"><b>&gt;_</b> AngheloBR</a>
+<nav><a href="#labs">Labs</a><a href="#tools" data-en="Tools">Herramientas</a><a href="#about" data-en="About">Perfil</a></nav>
+<div class="controls"><button id="lang" aria-label="English">EN</button><button onclick="toggleTheme()" aria-label="Cambiar tema / Toggle theme">◐</button><a href="https://github.com/AngheloBR">GitHub <i>↗</i></a></div>
+</header>
 <main>
 <section class="hero">
-<div><small>JAREN BAILON &nbsp; / &nbsp; @ANGHELOBR</small>
-<h1>Laboratorio<br>de <em>Linux.</em></h1>
-<p>Documento cómo configuro mi red y mis servidores Debian. También desarrollo herramientas de terminal en Rust.</p>
-<a class="cta" href="#labs">Explorar prácticas ↓</a><a class="secondary" href="#tools">Ver herramientas</a></div>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" fill="none" aria-hidden="true">
-<defs>
-<linearGradient id="lid" x2=".85" y2="1"><stop stop-color="#eee9ff"/><stop offset=".6" stop-color="#b5a2ff"/><stop offset="1" stop-color="#8565fa"/></linearGradient>
-<linearGradient id="face"><stop stop-color="#6749cd"/><stop offset="1" stop-color="#32256c"/></linearGradient>
-<pattern width="40" height="20" id="grid" patternUnits="userSpaceOnUse"><path d="M0 10L20 0 40 10 20 20Z" stroke="#9885fb" opacity=".24" stroke-width=".7"/></pattern>
-<g id="unit" stroke="#c5b7ff" stroke-width="1.4" stroke-linejoin="round">
-<path fill="url(#face)" d="M110 121L260 46 410 121V161L260 236 110 161Z"/>
-<path fill="#271b54" d="M260 196L410 121V161L260 236Z"/>
-<path fill="url(#lid)" d="M110 121L260 46 410 121 260 196Z"/>
-<g transform="matrix(1 .5 0 1 125 140)" stroke="none" fill="#84ffce"><circle r="4"/><circle cx="13" r="4"/><rect x="42" y="-3" width="76" height="6" rx="3" fill="#201845"/></g>
-<path stroke="#9783ff" stroke-width="4" d="M278 198v20M284 195v20M290 192v20M296 189v20M302 186v20M308 183v20M314 180v20M320 177v20M326 174v20M332 171v20M338 168v20M344 165v20M350 162v20M356 159v20M362 156v20M368 153v20M374 150v20M380 147v20M386 144v20M392 141v20"/>
-</g></defs>
-<rect width="520" height="400" fill="url(#grid)"/>
-<path stroke="#63eab7" stroke-width="2" d="M0 240L76 202 260 294 470 189H520M0 150H52L126 187M340 271L444 323H520"/>
-<g fill="#69ffca"><circle cx="76" cy="202" r="5"/><circle cx="444" cy="323" r="5"/><circle cx="470" cy="189" r="5"/></g>
-<use href="#unit" y="122"/><use href="#unit" y="61"/><use href="#unit"/>
-<path d="M215 117H260V139M263 145L315 119" stroke="#281d57" stroke-width="10"/>
-</svg><figcaption>FIG. 01 &nbsp; / &nbsp; HOMELAB</figcaption></figure>
+<div class="intro">
+<small><span class="dot"></span><span data-en="Open to junior roles and internships">Busco empleo junior o prácticas</span></small>
+<h1>Jaren<br>Bailón<span>.</span></h1>
+<h2 data-en="Linux server administration">Administración de servidores Linux</h2>
+<p data-en="My lab fits on a laptop. I run Debian guests on Fedora with KVM and document how I set up services and troubleshoot problems.">Mi laboratorio cabe en una laptop. Uso KVM en Fedora para levantar máquinas Debian y documentar cómo configuro servicios y resuelvo fallos.</p>
+<a class="primary" href="#labs" data-en="Explore labs ↓">Explorar laboratorios ↓</a><a href="#about" data-en="My background">Mi formación</a>
+</div>
+<figure>
+<div class="panel">
+<div class="bar"><span>01 / VIRTUAL RACK</span><button id="rotate" aria-label="Girar / Rotate">↻ 3D</button></div>
+<canvas width="560" height="376" role="img" aria-label="Modelo 3D conceptual del laboratorio virtual / Virtual lab model"></canvas>
+<div class="bar hint"><span data-en="Drag to rotate">Arrastra para girar</span><span>FEDORA / KVM</span></div>
+</div>
+<figcaption>
+<button data-node="0" aria-pressed="true">DNS</button><button data-node="1" aria-pressed="false">VPN</button><button data-node="2" aria-pressed="false">NAS</button>
+{% for l in site.labs %}<a data-lab="{{ l.url }}" href="{{ l.url | relative_url }}" hidden data-en="Read lab ↗">Abrir práctica ↗</a>{% endfor %}
+</figcaption>
+</figure>
 </section>
-<section id="labs"><small>01 &nbsp; / &nbsp; DEBIAN</small>
-<div class="row"><h2>Prácticas y notas</h2><input type="search" placeholder="Buscar DNS, VPN, Samba…" aria-label="Buscar prácticas"></div>
-<div class="cards">
-{% assign cards = site.labs | sort: "card_order" %}
+<section class="block" id="labs">
+<small>01 / DEBIAN</small>
+<div class="row"><h2 data-en="Lab notebook">Cuaderno de laboratorio</h2><input type="search" aria-label="Buscar / Search" placeholder="Buscar DNS, VPN, Samba…"></div>
+<p class="note" data-en="Articles are written in Spanish.">Artículos en español.</p>
+{% assign cards = site.labs | sort: 'card_order' %}
 {% for l in cards %}
-<a class="entry" href="{{ l.url | relative_url }}"><small>{{ l.card_type | escape }} </small><i>↗</i>
-<h3>{{ l.card_title_es | default: l.card_title | escape }}</h3>
-<p>{{ l.card_desc_es | default: l.card_desc | escape }}</p>
-<code>{{ l.card_tags | join: " · " | escape }}</code></a>
+<a class="entry" href="{{ l.url | relative_url }}" data-tags="{{ l.card_tags | join: ' ' | escape }}">
+<code>{{ l.card_type | escape }}</code>
+<h3 data-en="{{ l.card_title | escape }}">{{ l.card_title_es | default: l.card_title | escape }}</h3>
+<p data-en="{{ l.card_desc | escape }}">{{ l.card_desc_es | default: l.card_desc | escape }}</p><i>↗</i>
+</a>
 {% endfor %}
-</div><p role="status" hidden>Sin coincidencias. Prueba con «Debian» o «VPN».</p></section>
-<section id="tools"><small>02 &nbsp; / &nbsp; RUST</small><h2>Herramientas de terminal</h2>
-<a class="tool" href="https://github.com/AngheloBR/nobusy-tui"><h3><em>./</em>nobusy</h3><p>Consulta los puertos en uso, el proceso responsable y su consumo de CPU y memoria.</p><i>↗</i></a>
-<a class="tool" href="https://github.com/AngheloBR/nosleep-tui"><h3><em>./</em>nosleep</h3><p>Evita que el portátil se suspenda mientras termina una tarea.</p><i>↗</i></a>
-<a class="tool" href="https://github.com/AngheloBR/nodirt-tui"><h3><em>./</em>nodirt</h3><p>Bloquea temporalmente el teclado y el ratón en Linux con X11.</p><i>↗</i></a>
-<a class="tool" href="https://github.com/AngheloBR/nostray-tui"><h3><em>./</em>nostray</h3><p>Organiza sesiones Pomodoro y revisa tu actividad sin conexión.</p><i>↗</i></a>
-</section></main>
-<footer>Jaren Bailon <a href="#">Volver arriba ↑</a></footer>
+<p role="status" hidden data-en="No results. Try Debian or DNS.">Sin resultados. Prueba con Debian o DNS.</p>
+</section>
+<section class="block" id="tools">
+<small>02 / RUST</small>
+<h2 data-en="Terminal tools">Herramientas de terminal</h2>
+<p data-en="I’m just starting with Rust. I used AI to generate code for these four tools and tested them in my daily workflow.">Estoy dando mis primeros pasos en Rust. Usé IA para generar código de estas cuatro herramientas y las probé en mi día a día.</p>
+<div class="tools">
+<a href="https://github.com/AngheloBR/nobusy-tui"><h3>nobusy ↗</h3><p data-en="Find out which process is using a port.">Identifica qué proceso ocupa un puerto.</p></a>
+<a href="https://github.com/AngheloBR/nosleep-tui"><h3>nosleep ↗</h3><p data-en="Keep a laptop awake until a task finishes.">Evita que la laptop se suspenda durante una tarea.</p></a>
+<a href="https://github.com/AngheloBR/nodirt-tui"><h3>nodirt ↗</h3><p data-en="Lock keyboard and mouse for cleaning on X11.">Bloquea teclado y ratón para limpiarlos en X11.</p></a>
+<a href="https://github.com/AngheloBR/nostray-tui"><h3>nostray ↗</h3><p data-en="Track Pomodoro sessions offline.">Registra sesiones Pomodoro sin conexión.</p></a>
+</div>
+</section>
+<section class="block" id="about">
+<small>03 / ANGHELOBR</small>
+<h2 data-en="My background">Mi formación</h2>
+<p data-en="I completed my coursework in Networking and Information Security. My formal qualification is pending. I’m looking for a junior role or internship working with Linux servers.">Terminé los estudios de Redes y Seguridad Informática y tengo pendiente la titulación. Busco un puesto junior o prácticas donde pueda trabajar con servidores Linux.</p>
+<div class="about">
+<div><h3 data-en="My setup">Mi entorno</h3><p data-en="Fedora with X11 and bspwm on a Lenovo IdeaPad. I use KVM now, after working with VirtualBox and VMware.">Fedora con X11 y bspwm en una Lenovo IdeaPad. Antes usaba VirtualBox y VMware. Ahora virtualizo con KVM.</p></div>
+<div><h3 data-en="Current skills">Conocimientos actuales</h3><p data-en="Basic to intermediate Linux and Python. I install packages and check service status. I’m learning Bash, Git and Rust.">Linux y Python de nivel básico a intermedio. Instalo paquetes y reviso el estado de los servicios. Estoy aprendiendo Bash, Git y Rust.</p></div>
+<div><h3 data-en="Next steps">Próximos pasos</h3><p data-en="Build a stronger Debian foundation, revisit networking from scratch with Linux as a router, then try DNF on Rocky Linux or AlmaLinux.">Afianzar Debian, retomar redes desde cero con Linux como router y practicar DHCP y NAT. Después quiero probar DNF en Rocky Linux o AlmaLinux.</p></div>
+</div>
+</section>
+</main>
+<footer><a href="https://github.com/AngheloBR">@AngheloBR <i>↗</i></a><a href="#" data-en="Back to top ↑">Volver arriba ↑</a></footer>
 </div>

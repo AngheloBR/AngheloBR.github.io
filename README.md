@@ -1,13 +1,19 @@
-# Jaren Bailon · Laboratorios Linux
+# Jaren Bailón · Linux Homelab
 
-[Web](https://anghelobr.github.io/) · [GitHub](https://github.com/AngheloBR)
+Portafolio de administración de servidores Linux con Jekyll y GitHub Pages. La portada se ofrece en español e inglés. Las prácticas están en español.
 
-Sitio personal con Jekyll y GitHub Pages. La portada reúne los artículos de `_labs/` y cuatro herramientas de terminal. La búsqueda y el cambio de tema funcionan en el navegador.
+## Desarrollo local
 
-## Desarrollo
+Con Ruby y Bundler instalados, ejecuta `bundle install` y `bundle exec jekyll serve`. Abre http://localhost:4000.
 
-Con Ruby y Bundler instalados, ejecuta `bundle install` y después `bundle exec jekyll serve`. Abre http://localhost:4000.
+## Añadir una práctica
 
-## Publicar una práctica
+Duplica una entrada en `_labs/`. Cambia el nombre, contenido, título, descripción y etiquetas. Usa valores únicos para `order` (navegación entre prácticas) y `card_order` (portada). Escribe `card_title` y `card_desc` en inglés y sus variantes con sufijo `_es` en español.
 
-Duplica un archivo de `_labs/`, cambia el nombre, actualiza el contenido y los metadatos. Usa valores únicos de `order` para la navegación y `card_order` para la portada. Define `card_title_es`, `card_desc_es` y `card_tags`. El índice y el mapa del sitio se generan automáticamente.
+El índice, el buscador y el mapa del sitio incorporan las nuevas entradas. Si cambian las rutas de DNS, VPN o NAS, actualiza también los identificadores de `assets/rack.js`.
+
+## Interacción
+
+El rack ilustra tres prácticas virtuales mediante proyección ortográfica en Canvas 2D. El dibujo se actualiza al cambiar de tamaño, girar o seleccionar una práctica. Respeta la preferencia de movimiento reducido. La lista de artículos sigue disponible sin JavaScript.
+
+Los archivos de `_profile/` están destinados a la raíz del repositorio de perfil. Jekyll omite esa carpeta.

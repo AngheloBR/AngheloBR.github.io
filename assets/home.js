@@ -1,14 +1,32 @@
-const searchBox = document.querySelector('#labs input');
-const normalizeText = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-function filterLabs() {
-  const terms = normalizeText(searchBox.value.trim()).split(/\s+/);
-  let visible = 0;
-  for (const card of document.querySelectorAll('.entry')) {
-    const text = normalizeText(card.textContent);
-    card.hidden = !terms.every(term => text.includes(term));
-    if (!card.hidden) visible++;
+(() => {
+  const root = document.documentElement;
+  const button = document.querySelector('#lang');
+  const input = document.querySelector('input');
+  const entries = [...document.querySelectorAll('.entry')];
+  const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function filter() {
+    const words = normal(input.value).trim().split(/\s+/);
+    for (const item of entries) {
+      const value = normal(item.textContent + ' ' + item.dataset.tags);
+      item.hidden = !words.every(word => value.includes(word));
+    }
+    document.querySelector('[role=status]').hidden = entries.some(e => !e.hidden);
   }
-  document.querySelector('#labs [role=status]').hidden = visible > 0;
-}
-searchBox.addEventListener('input', filterLabs);
-window.addEventListener('pageshow', filterLabs);
+  function translate(lang) {
+    root.lang = lang;
+    for (const el of document.querySelectorAll('[data-en]')) {
+      el.dataset.es ??= el.textContent;
+      el.textContent = el.dataset[lang];
+    }
+    input.placeholder = lang === 'es' ? 'Buscar DNS, VPN, Samba…' : 'Search DNS, VPN, Samba…';
+    button.textContent = lang === 'es' ? 'EN' : 'ES';
+    button.ariaLabel = lang === 'es' ? 'English' : 'Español';
+    filter();
+  }
+  button.onclick = () => {
+    translate(root.lang === 'es' ? 'en' : 'es');
+    try { localStorage.setItem('lang',root.lang); } catch {}
+  };
+  input.oninput = filter;
+  translate(root.lang === 'en' ? 'en' : 'es');
+})();
