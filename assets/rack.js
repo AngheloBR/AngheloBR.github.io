@@ -75,6 +75,64 @@
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
     place(parent,new T.TubeGeometry(curve,36,r,8,false),material,0,0,0);
   }
+  // Local +Z faces the viewer at the back. The whole assembly travels with its tray.
+  const contact=mat(0xc29b52),usb=mat(0x2070a6),rubber=mat(0x15181a,6);
+  function rearPanel(tray,index,cable){
+    const panel=group(tray);
+    panel.rotation.y=Math.PI;
+    panel.position.z=-1.34;
+    box(panel,dark,0,0,.025,3.8,.62,.06);
+    box(panel,steel,0,0,.064,3.65,.52,.03);
+    // Power supply with IEC inlet and perforated exhaust.
+    box(panel,black,-1.24,0,.09,1.1,.47,.04);
+    box(panel,vent,-1.46,0,.122,.51,.38,.03);
+    box(panel,steel,-.96,0,.13,.43,.34,.05);
+    box(panel,black,-.96,0,.16,.35,.265,.025);
+    for(const j of [-1,0,1])box(panel,silver,-.96+j*.096,j===0 ? .05:-.036,.187,.032,.105,.036);
+    box(panel,light,-1.15,.183,.145,.062,.025,.025);
+    // Stacked USB ports and a recessed serial connector.
+    box(panel,black,-.055,0,.092,1.15,.45,.035);
+    for(const y of [-.094,.094]){
+      box(panel,silver,-.437,y,.121,.29,.14,.04);
+      box(panel,black,-.437,y,.146,.25,.107,.025);
+      box(panel,usb,-.437,y+.017,.166,.216,.037,.022);
+    }
+    box(panel,silver,.106,0,.12,.478,.25,.04);
+    box(panel,black,.106,0,.15,.415,.194,.04);
+    for(const j of [-1,1])round(panel,silver,.106+j*.315,0,.16,.048,.09);
+    for(let j=0;j<9;j++)round(panel,contact,.106+(j%5)*.069-(j<5 ? .138:.1035),j<5 ? .042:-.042,.187,.015,.036);
+    // Twin Ethernet jacks, one patched and one open.
+    box(panel,black,.982,0,.1,.84,.45,.052);
+    for(const center of [.824,1.18]){
+      box(panel,silver,center,0,.148,.329,.31,.057);
+      box(panel,black,center,0,.18,.269,.231,.025);
+      box(panel,black,center,-.12,.187,.115,.055,.022);
+      for(let j=0;j<8;j++)box(panel,contact,center+(j-3.5)*.028,.068,.197,.015,.054,.013);
+      for(const j of [-1,1])box(panel,j===1&&center>1?light:steel,center+j*.091,.177,.16,.082,.028,.025);
+    }
+    box(panel,black,1.592,0,.1,.33,.45,.05);
+    box(panel,vent,1.592,0,.135,.27,.35,.036);
+    box(panel,cable,1.18,0,.27,.216,.17,.171);
+    box(panel,black,1.18,-.095,.29,.117,.04,.155);
+    round(panel,cable,1.18,0,.401,.081,.14);
+    for(let n=0;n<3;n++)round(panel,rubber,1.18,0,.37+n*.039,.084,.016);
+    label(panel,names[index],.11,-.187,.132,.39,.09);
+    for(const x of [-1.84,1.84])round(panel,silver,x,0,.099,.038,.06);
+    // Group repeated fittings by geometry and material to keep draw calls low.
+    const batches=new Map();
+    for(const m of [...panel.children]){
+      if(m.geometry!==boxGeo && m.geometry!==disc)continue;
+      const key=m.geometry.id+':'+m.material.id;
+      if(!batches.has(key))batches.set(key,[]);
+      batches.get(key).push(m);
+    }
+    for(const list of batches.values()){
+      if(list.length<2)continue;
+      const mesh=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);
+      list.forEach((m,j)=>{m.updateMatrix();mesh.setMatrixAt(j,m.matrix);panel.remove(m)});
+      panel.add(mesh);
+    }
+  }
   // Footing, corner rails and vented top.
   box(rack,black,0,-1.86,0,4.6,.2,3.25);
   box(rack,light,0,-1.76,0,4.53,.035,3.17);
@@ -100,6 +158,20 @@
     for(const radius of [.3,.45,.6,.75,.81])place(fan,new T.TorusGeometry(radius,.014,6,44),radius===.81?light:dark,0,0,.122);
     for(let j=0;j<2;j++)box(fan,black,0,0,.13,.037,1.6,.03).rotation.z=.78+1.57*j;
     round(fan,light,0,0,.156,.084,.022);
+    for(const dx of [-.745,.745])for(const dy of [-.745,.745]){
+      round(fan,rubber,dx,dy,.028,.065,.038);
+      round(fan,silver,dx,dy,.058,.042,.027);
+      box(fan,black,dx,dy,.075,.052,.012,.009).rotation.z=.7;
+    }
+    // Two leads leave each shroud and run along the rear edge, clear of the blades.
+    const z=x<0?-1.19:-.99;
+    box(rack,rubber,x,1.87,-.865,.19,.105,.124);
+    for(const offset of [-.032,.032]){
+      wire(rack,[[x+offset,1.87,-.88],[x+offset,1.87,z+.065],
+        [x+.18+offset,1.87,z+offset],[1.68,1.87,z+offset],[1.965,1.86,z+offset]],
+        offset>0?dark:rubber,.026);
+    }
+    box(rack,steel,1.67,1.868,z,.059,.087,.168);
   }
   for(let i=0;i<4;i++){
     const tray=group(rack);trays.push(tray);tray.position.y=1.12-i*.74;
@@ -129,13 +201,29 @@
       box(tray,vent,sign*1.911,0,0,.02,.5,2.38);
       box(tray,black,sign*1.93,0,-.77,.02,.52,.13);
     }
-    box(tray,black,0,0,-1.36,3.65,.52,.04);
-    box(tray,vent,0,0,-1.4,3.49,.41,.04);
-    const x=-.78+i*.307;
-    box(tray,i%2?white:green,x,0,1.61,.17,.145,.24);
-    wire(tray,[[x,0,1.68],[x,-.08,1.97],[x-.42,-.32,2.13],[-2.14,-.34,1.99],[-2.58,-.16,1.24],[-2.49,0,-.6],[-2.2,0,-1.73],[-1,0,-1.47]],i%2?white:green,.046);
+    const x=-.78+i*.307, cable=i%2?white:green;
+    rearPanel(tray,i,cable);
+    box(tray,cable,x,0,1.61,.17,.145,.24);
+    round(tray,rubber,x,0,1.748,.069,.084);
+    wire(tray,[[x,0,1.76],[x,-.08,1.97],[x-.42,-.32,2.13],[-2.14,-.34,1.99],
+      [-2.58,-.16,1.24],[-2.53,0,-1.44],[-2.33,0,-2.09],[-1.81,0,-2.19],
+      [-1.29,0,-2.09],[-1.18,0,-1.94],[-1.18,0,-1.79]],cable,.046);
   }
-  for(let i=0;i<4;i++)wire(rack,[[2.06,1.55,.95-i*.26],[2.38,1.17,.97-i*.26],[2.46,-.54,.48-i*.26],[2.07,-1.55,.46-i*.26]],i===1?green:black,.067);
+  // Sleeved loom with strain reliefs, retaining clips and a bottom connector.
+  box(rack,rubber,2.022,1.845,-1.095,.294,.145,.477);
+  box(rack,steel,2.13,1.83,-1.095,.067,.154,.47);
+  box(rack,rubber,2.19,-1.55,-.486,.191,.214,.52);
+  for(let i=0;i<4;i++){
+    const z=i*.102-.153;
+    wire(rack,[[2.14,1.84,-1.095+z],[2.36,1.78,-1.095+z],[2.475,1.53,-1.045+z],
+      [2.475,.94,-.87+z],[2.475,.02,-.676+z],[2.475,-.96,-.486+z],
+      [2.408,-1.408,-.486+z],[2.228,-1.55,-.486+z]],i===1?green:rubber,.047);
+  }
+  for(const [y,z] of [[.94,-.87],[.02,-.676],[-.96,-.486]]){
+    box(rack,dark,2.32,y,z,.466,.099,.49);
+    box(rack,steel,2.555,y,z,.03,.11,.49);
+    for(const dz of [-.174,.174])box(rack,black,2.574,y,z+dz,.018,.048,.055);
+  }
   scene.add(new T.HemisphereLight(0xf5faff,0x969ba4,1.12));
   for(const [x,y,z,col,power] of [[3,7,5,0xffffff,.87],[-5,3,-4,0xccff76,1.4],[5,1,-4,0xc4defe,.61]]){
     const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l);
