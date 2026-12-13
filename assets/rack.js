@@ -2,7 +2,85 @@
   const canvas = document.querySelector('#stage canvas');
   const rotate = document.querySelector('#rotate');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const names = ['DNS','VPN','SSH','NAS'];
+  const names = ['DNS','VPN','CORE','NAS'];
+  const figure=canvas.closest('figure'),toggle=document.querySelector('#console-toggle');
+  const terminal=document.createElement('div');
+  terminal.id='terminal';
+  terminal.hidden=true;
+  terminal.innerHTML='<div class="title"><span>DEBIAN 13 / KVM</span><span></span></div><div class="out" role="log" aria-live="polite"></div><form><label for="command"></label><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="96" enterkeyhint="send"><button aria-label="Enter">↵</button></form><div class="suggestions"></div>';
+  figure.querySelector('.panel').append(terminal);
+  const input=terminal.querySelector('input'), log=terminal.querySelector('.out');
+  const english=()=>document.documentElement.lang==='en';
+  const tr=(es,en)=>english()?en:es;
+  const host=()=> 'debian-'+names[node].toLowerCase();
+  const commands=[
+    ['resolvectl status','getent hosts example.test'],
+    ['wg show','ip addr show wg0'],
+    ['systemctl status ssh','apt policy'],
+    ['systemctl status smbd','ls /srv']
+  ];
+  const output=[
+    ['Link 2 (ens3)\n  Current Scopes: DNS\n  DNS Servers: 192.0.2.53','192.0.2.42   example.test'],
+    ['interface: wg0\n  listening port: 51820\npeer: demo\n  allowed ips: 10.8.0.2/32','3: wg0: <POINTOPOINT,UP>\n  inet 10.8.0.1/24 scope global wg0'],
+    ['● ssh.service — OpenSSH server\n  Active: active (running)','500 https://deb.debian.org/debian trixie/main amd64 Packages'],
+    ['● smbd.service — Samba SMB Daemon\n  Active: active (running)','samba/   compartido/']
+  ];
+  let node=0,opened=false,deploy=on=>{terminal.hidden=!on};
+  const sessions=names.map(()=>[]);
+  function prompt(){return 'anghelo@'+host()+':~$'}
+  function refresh(){
+    toggle.textContent=opened?tr('Cerrar consola','Close console'):tr('Consola KVM','KVM console');
+    terminal.querySelector('.title span:last-child').textContent=tr('SIMULACIÓN','SIMULATION');
+    terminal.querySelector('label').textContent=prompt();
+    log.replaceChildren();
+    if(!sessions[node].length&&!sessions[node].cleared)log.textContent=tr('Prueba un comando o escribe help.','Try a command or type help.');
+    for(const [cmd,result] of sessions[node]){
+      const b=document.createElement('b');b.textContent=prompt()+' '+cmd+'\n';
+      log.append(b,document.createTextNode(result+'\n'));
+    }
+    log.scrollTop=log.scrollHeight;
+    const options=terminal.querySelector('.suggestions');
+    options.replaceChildren();
+    for(const cmd of [commands[node][0],'help','clear']){
+      const button=document.createElement('button');button.textContent=cmd;
+      button.onclick=()=>run(cmd);options.append(button);
+    }
+  }
+  function run(raw){
+    const cmd=raw.trim().replace(/\s+/g,' ');
+    input.value='';
+    if(!cmd)return;
+    if(cmd==='exit'){toggle.click();return}
+    const history=sessions[node];
+    if(cmd==='clear'){history.length=0;history.cleared=true}
+    else{
+      const basic=new Map([
+        ['whoami','anghelo'],['hostname',host()],['pwd','/home/anghelo'],
+        ['ls','labs/  projects/'],['neofetch','Debian GNU/Linux 13 · KVM\n'+host()+' · x86_64'],
+        ['about',tr('Jaren Bailon · Administración de servidores Linux','Jaren Bailon · Linux server administration')],
+        ['labs',Array.from(document.querySelectorAll('.entry h3'),el=>el.textContent).join('\n')],
+        ['projects','nobusy · nosleep · nodirt · nostray'],
+        ['skills','Linux · Python · Bash · Git · Rust ('+tr('aprendiendo','learning')+')'],
+        ['help',commands[node].join('  /  ')+'\nwhoami  hostname  pwd  ls  neofetch\nabout  labs  projects  skills  clear  exit']
+      ]);
+      const result=output[node][commands[node].indexOf(cmd)]??basic.get(cmd)??tr('Comando no disponible. Prueba help.','Unavailable command. Try help.');
+      history.push([cmd,result]);if(history.length>30)history.shift();
+    }
+    refresh();
+  }
+  terminal.querySelector('form').onsubmit=e=>{e.preventDefault();run(input.value)};
+  toggle.onclick=()=>{
+    opened=!opened;
+    figure.classList.toggle('online',opened);
+    toggle.setAttribute('aria-expanded',String(opened));
+    terminal.hidden=true;
+    input.value='';
+    refresh();deploy(opened);
+    if(!opened)toggle.focus({preventScroll:true});
+  };
+  figure.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)toggle.click()});
+  window.addEventListener('portfolio-lang',refresh);
+  refresh();
   const urls = names.map((_,i)=>document.querySelector('.entry[href*="lab-00'+(i+1)+'-"]')?.href);
   let select = () => {};
   const h = React.createElement;
@@ -16,7 +94,7 @@
     },[]);
     return h(React.Fragment,null,...names.map((name,index)=>h('button',{
       key:name,'data-node':index,'aria-pressed':active===index,
-      onClick(){set(index);select(index)}
+      onClick(){set(index);node=index;input.value="";refresh();select(index)}
     },name)),h('a',{href:urls[active]||'#labs','data-lab':active},lang==='en'?'Read lab ↗':'Abrir lab ↗'));
   }
   ReactDOM.createRoot(document.querySelector('#rack-nav')).render(h(RackControls));
@@ -269,10 +347,51 @@
   for(const [x,y,z,col,power] of [[3,7,5,0xffffff,.87],[-5,3,-4,0xccff76,1.4],[5,1,-4,0xc4defe,.61]]){
     const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l);
   }
+  // Sliding drawer and hinged screen, both articulated around the rear rail.
+  const drawer=group(rack), lid=group(drawer);
+  box(drawer,steel,0,0,1.22,4.14,.095,2.48);
+  box(drawer,black,0,.055,1.22,4.01,.035,2.38);
+  box(drawer,dark,0,0,2.46,4.19,.17,.09);
+  box(drawer,silver,0,0,2.53,1.1,.057,.062);
+  box(drawer,light,1.85,0,2.51,.11,.034,.015);
+  const keyboard=texture(900,420,c=>{
+    c.fillStyle='#252a31';c.fillRect(0,0,900,420);
+    ['1234567890-=', 'QWERTYUIOP[]','ASDFGHJKL;','ZXCVBNM,./','    '].forEach((row,j)=>{
+      const w=844/row.length;
+      for(let i=0;i<row.length;i++){
+        c.fillStyle='#090c10';c.fillRect(28+w*i,20+j*52,w-6,46);
+        c.fillStyle='#d9dfe5';c.font='20px monospace';c.fillText(row[i],39+w*i,50+j*52);
+      }
+    });
+    c.fillStyle='#535960';c.fillRect(310,292,280,114);
+    c.fillStyle='#171e24';c.fillRect(314,296,272,106);
+  });
+  place(drawer,new T.PlaneGeometry(3.85,2.21),new T.MeshBasicMaterial({map:keyboard}),0,.084,1.23).rotation.x=-Math.PI/2;
+  lid.position.y=.15;
+  box(lid,dark,0,1.2,0,4.09,2.4,.088);
+  box(lid,black,0,1.2,.05,3.97,2.29,.023);
+  label(lid,'KVM',0,1.2,.07,.91,.24);
+  for(const x of [-1.61,1.61]){
+    box(drawer,steel,x,.126,0,.46,.16,.18);
+    box(drawer,dark,x,-.06,-1.2,.136,.085,2.48);
+  }
+  let progress=0;
+  const clamp=v=>Math.min(1,Math.max(0,v));
+  const smooth=v=>{const t=clamp(v);return t*t*(3-2*t)};
+  function pose(){
+    const slide=smooth(progress/.58), fold=smooth((progress-.42)/.4), focus=smooth((progress-.62)/.38);
+    drawer.position.set(0,-1.876,-.92+slide*4.45);
+    drawer.visible=progress>.01;
+    lid.rotation.x=Math.PI/2-fold*(Math.PI/2+.4);
+    const wide=Math.sin(Math.PI*progress);
+    camera.zoom=1-.33*wide+.77*focus;
+    camera.updateProjectionMatrix();
+    rack.position.y=.99*wide+2.29*focus;
+  }
   let spin=-.57,active=0,frame,drag;
   const depths=[.5,0,0,0];
   function draw(){
-    rack.rotation.y=spin;
+    pose();rack.rotation.y=spin;
     trays.forEach((t,i)=>{
       t.position.z=depths[i];
       cords[i].morphTargetInfluences[0]=depths[i]*2;
@@ -293,9 +412,30 @@
     }
     frame=requestAnimationFrame(tick);
   }
-  select=i=>{active=i;animate([-.57,.36,-.26,.58][i])};
-  rotate.onclick=()=>animate(spin+Math.PI/2);
+  deploy=on=>{
+    cancelAnimationFrame(frame);
+    drag=null;
+    const start=performance.now(), initial=progress, yaw=spin%(Math.PI*2);
+    const origin=yaw>Math.PI?yaw-Math.PI*2:yaw< -Math.PI?yaw+Math.PI*2:yaw;
+    const old=depths.slice();
+    function motion(now){
+      const t=reduced.matches?1:clamp((now-start)/1150);
+      progress=initial+(Number(on)-initial)*t;
+      spin=origin+(on?-origin:[-.57,.36,-.26,.58][active]-origin)*smooth(on?t*2:(t-.48)*2);
+      depths.forEach((v,i)=>depths[i]=old[i]+((!on&&i===active ? .5:0)-old[i])*smooth(t));
+      draw();
+      if(t<1)frame=requestAnimationFrame(motion);
+      else if(on){
+        terminal.hidden=false;log.scrollTop=log.scrollHeight;
+        if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+      }
+    }
+    frame=requestAnimationFrame(motion);
+  };
+  select=i=>{active=i;if(opened)return;if(progress){deploy(false);return}animate([-.57,.36,-.26,.58][i])};
+  rotate.onclick=()=>!progress&&animate(spin+Math.PI/2);
   canvas.onpointerdown=e=>{
+    if(progress||opened)return;
     cancelAnimationFrame(frame);canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,spin};
   };
   canvas.onpointermove=e=>{
@@ -303,7 +443,7 @@
     spin=drag.spin+(e.clientX-drag.x)*.012;
     cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
   };
-  canvas.onlostpointercapture=()=>{drag=null;animate(spin)};
+  canvas.onlostpointercapture=()=>{if(!drag)return;drag=null;animate(spin)};
   new ResizeObserver(()=>{
     const w=canvas.clientWidth;
     if(!w)return;

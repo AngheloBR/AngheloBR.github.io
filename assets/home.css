@@ -3,7 +3,7 @@ header,nav,.controls,footer,.row,.bar,figcaption,.identity{display:flex;align-it
 header,footer{padding:22px 0;font-size:15px}
 header{border-bottom:1px solid var(--line)}
 .identity{gap:10px;font:700 21px var(--font-display)}
-.identity b{background:var(--accent);color:var(--ink);padding:6px 8px;border-radius:8px;font:700 16px monospace}
+.identity svg{width:30px;height:30px;color:var(--text)}
 .controls{gap:14px}
 .controls button{min-width:36px;min-height:38px}
 .controls button+button{font-size:23px}
@@ -93,3 +93,33 @@ figcaption button{padding:10px 8px}
 @media(max-width:800px){.bar{padding:0}.hero{padding:36px 0}.cards .entry{padding:20px}}
 @media(max-width:660px){.cards{grid-template-columns:1fr}.cards .entry h3{margin-top:6px}figcaption{letter-spacing:0;padding:5px}figcaption button{padding:11px 7px}figcaption a{padding:4px}}
 @media(prefers-reduced-motion:reduce){.cards .entry{transition:none}.cards .entry:hover{transform:none}}
+#console-toggle{background:var(--panel);font-weight:600;letter-spacing:0}
+#console-toggle:hover{color:var(--accent);border-color:var(--accent)}
+#console-toggle[aria-expanded=true]{background:var(--ink)}
+figure.online .hint,figure.online #rotate{visibility:hidden}
+figure.online canvas{pointer-events:none}
+figure.online #stage{mask-image:none}
+#terminal{position:absolute;inset:11% 6.4% 24%;background:#070b0e;color:#eef2f4;display:flex;flex-direction:column;gap:8px;border-radius:5px;padding:12px 14px;font:13px/1.45 var(--font-mono);overflow:hidden;box-shadow:0 0 0 2px #050707}
+#terminal .title{color:#bfc9d3;display:flex;justify-content:space-between;font-size:11px;border-bottom:1px solid #243033;padding-bottom:7px}
+#terminal .title span:last-child{color:#c0fa68}
+#terminal .out{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;overscroll-behavior:contain}
+#terminal .out b,#terminal label{color:#c0fa68;font-weight:500}
+#terminal form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#terminal input{flex:1;min-width:60px;width:0;margin:0;padding:3px 4px;background:#141c20;border-radius:3px;border:0;outline-color:#97c858;color:white;line-height:1.6}
+#terminal form button{padding:4px 9px;background:#c0fa68;color:#080909;border-radius:5px}
+#terminal .suggestions{display:flex;gap:6px;flex-wrap:wrap}
+#terminal .suggestions button{background:#1a2329;border-radius:5px;padding:5px 8px;font-size:12px;color:#dce4ef}
+#terminal .suggestions button:hover{color:#c0fa68}
+figure{container-type:inline-size}
+@container(max-width:495px){
+ .panel:has(#terminal:not([hidden])){min-height:355px}
+ #terminal{inset:44px 0 30px;padding:12px;font-size:12px;border:3px solid #4b5051;border-radius:12px}
+ #terminal label{width:100%}
+ #terminal input{font-size:16px}
+ #terminal .suggestions button{font-size:11px;padding:6px}
+}
+@container(max-width:495px){
+ .panel:has(#terminal:not([hidden])) #stage{position:absolute;bottom:0;width:100%}
+ #terminal{bottom:19%;top:42px;gap:5px;padding:9px 11px}
+ .panel:has(#terminal:not([hidden])){min-height:385px}
+}
