@@ -9,7 +9,7 @@
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         const meta = document.getElementById('themeColor');
-        if (meta) meta.setAttribute('content', next === 'light' ? '#f2f3f5' : '#0b0d10');
+        if (meta) meta.setAttribute('content', next === 'light' ? '#f2f3f5' : '#080909');
         try { localStorage.setItem('theme', next); } catch (e) {}
         window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
     };
@@ -60,3 +60,4 @@
         reveals.forEach(el => el.classList.add('in'));
     }
 })();
+

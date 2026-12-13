@@ -22,6 +22,7 @@
     button.textContent = lang === 'es' ? 'EN' : 'ES';
     button.ariaLabel = lang === 'es' ? 'English' : 'Español';
     filter();
+    window.dispatchEvent(new Event('portfolio-lang'));
   }
   button.onclick = () => {
     translate(root.lang === 'es' ? 'en' : 'es');

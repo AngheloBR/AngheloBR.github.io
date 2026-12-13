@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0b0d10"/>
-  <!-- perimeter -->
-  <polygon points="32,6 55,19 55,45 32,58 9,45 9,19" fill="none" stroke="#f5a524" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/>
-  <!-- server units -->
-  <rect x="20" y="22" width="24" height="6" rx="1.5" fill="#f5a524"/>
-  <rect x="20" y="30" width="24" height="6" rx="1.5" fill="#f5a524" opacity=".7"/>
-  <rect x="20" y="38" width="24" height="6" rx="1.5" fill="#f5a524" opacity=".45"/>
-  <circle cx="23.5" cy="25" r="1.2" fill="#0b0d10"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c0fa68"/><path d="m10 14 10 10-10 10m13 0h15" stroke="#080909" stroke-width="5" fill="none"/></svg>

@@ -1,112 +1,184 @@
-// Orthographic rack. Draw only on resize, drag or a short transition.
 (() => {
-  const canvas = document.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  const keys = [...document.querySelectorAll('[data-node]')];
-  const links = [...document.querySelectorAll('[data-lab]')];
-  const slugs = ['001-dns','002-vpn','004-nas'];
+  const canvas = document.querySelector('#stage canvas');
+  const rotate = document.querySelector('#rotate');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let angle = -.58, selected = 0, frame, drag;
-  let levels = [1,0,0];
-  function render() {
-    if (!ctx) return;
-    const k = canvas.width/560;
-    ctx.setTransform(k,0,0,k,0,0);
-    ctx.clearRect(0,0,560,376);
-    const c = Math.cos(angle), s = Math.sin(angle);
-    function project(x,y,z) {
-      return [280+x*c+z*s,187+y*.91+(z*c-x*s)*.405];
-    }
-    function polygon(points,fill,stroke) {
-      ctx.beginPath();
-      for (const p of points) ctx.lineTo(...project(...p));
-      ctx.closePath();
-      if (fill) {ctx.fillStyle=fill;ctx.fill()}
-      if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=.85;ctx.stroke()}
-    }
-    for(let n=-520;n<=520;n+=32){
-      polygon([[n,114,-540],[n,114,540]],null,'#88cade19');
-      polygon([[-540,114,n],[540,114,n]],null,'#88cade19');
-    }
-    function slab(y,w,d,h,top,side,front,edge) {
-      const v = s<0 ? w : -w;
-      polygon([[v,y,-d],[v,y,d],[v,y+h,d],[v,y+h,-d]],side,edge);
-      polygon([[-w,y,d],[w,y,d],[w,y+h,d],[-w,y+h,d]],front,edge);
-      polygon([[-w,y,-d],[w,y,-d],[w,y,d],[-w,y,d]],top,edge);
-    }
-    slab(96,167,101,9,'#203446','#101923','#101923','#52718a');
-    slab(91,167,101,5,'#142332','#408e9d','#408e9d','#6eb9bf');
-    for(let i=2;i>=0;i--){
-      const a=levels[i], y=-89+61*i-a*12, w=141+a*12, d=79;
-      const accent=i===1?'#ffad73':'#73efe0';
-      const edge=a>.5 ? accent : '#66859d';
-      const grad=ctx.createLinearGradient(160,70,400,220);
-      grad.addColorStop(0,'#a8becc');grad.addColorStop(1,'#445b72');
-      slab(y,w,d,43,grad,'#293f53','#132231',edge);
-      const v=s<0?w:-w;
-      for(let t=-60;t<48;t+=6)
-        polygon([[v,y+12,t],[v,y+12,t+3],[v,y+34,t+3],[v,y+34,t]],'#112131');
-      for(let t=-60;t<61;t+=7)
-        polygon([[-w+16,y,t],[-w+58,y,t],[-w+58,y,t+2],[-w+16,y,t+2]],'#24394899');
-      const origin=project(-w,y,d);
-      ctx.save();
-      ctx.transform(c,-s*.405,0,.91,...origin);
-      ctx.fillStyle='#0a121e';ctx.fillRect(8,6,2*w-16,31);
-      ctx.fillStyle=accent;ctx.fillRect(0,0,4,43);
-      ctx.font='bold 15px monospace';ctx.fillText(['DNS','VPN','NAS'][i],19,27);
-      for(let j=0;j<6;j++){
-        const x=71+j*25;
-        ctx.fillStyle='#688196';ctx.fillRect(x,13,20,17);
-        ctx.fillStyle='#101722';ctx.fillRect(x+2,15,16,13);
-        ctx.fillStyle='#d7ab64';
-        for(let q=0;q<6;q++)ctx.fillRect(x+4+q*2,23,1,4);
-        ctx.fillStyle=j%3===i?accent:'#35505f';ctx.fillRect(x,9,6,2);
-      }
-      ctx.shadowBlur=10*a;ctx.shadowColor=accent;
-      ctx.fillStyle=accent;ctx.beginPath();ctx.arc(2*w-27,21,5,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-      if(i===0){
-        ctx.save();ctx.transform(c,-s*.405,s,c*.405,...project(-29,y,13));
-        ctx.fillStyle='#142b3e';ctx.font='bold 54px monospace';ctx.fillText('>_',0,0);ctx.restore();
-      }
-    }
+  const names = ['DNS','VPN','SSH','NAS'];
+  const urls = names.map((_,i)=>document.querySelector('.entry[href*="lab-00'+(i+1)+'-"]')?.href);
+  let select = () => {};
+  const h = React.createElement;
+  function RackControls(){
+    const [active,set] = React.useState(0);
+    const [lang,translate] = React.useState(document.documentElement.lang);
+    React.useEffect(()=>{
+      const sync = ()=>translate(document.documentElement.lang);
+      window.addEventListener('portfolio-lang',sync);
+      return ()=>window.removeEventListener('portfolio-lang',sync);
+    },[]);
+    return h(React.Fragment,null,...names.map((name,index)=>h('button',{
+      key:name,'data-node':index,'aria-pressed':active===index,
+      onClick(){set(index);select(index)}
+    },name)),h('a',{href:urls[active]||'#labs','data-lab':active},lang==='en'?'Read lab ↗':'Abrir lab ↗'));
   }
-  function move(target,index) {
+  ReactDOM.createRoot(document.querySelector('#rack-nav')).render(h(RackControls));
+  const T=window.THREE;
+  let renderer;
+  try {
+    renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  } catch {
+    canvas.hidden=true;
+    rotate.hidden=true;
+    document.querySelector('.hint').hidden=true;
+    const img=new Image();
+    img.alt='Linux homelab';
+    img.src=document.querySelector('#stage').dataset.poster || '/assets/rack-preview.webp';
+    img.style.width='100%';
+    document.querySelector('#stage').append(img);
+    return;
+  }
+  const scene=new T.Scene(), camera=new T.OrthographicCamera(-4,4,3.07,-3.07,.1,70);
+  camera.position.set(0,5.5,13);
+  camera.lookAt(0,0,0);
+  const group=parent=>{const g=new T.Group();parent.add(g);return g};
+  const rack=group(scene), trays=[], rotors=[];
+  const mat=(color,shine=24)=>new T.MeshPhongMaterial({color,shininess:shine,specular:0x393e43});
+  const steel=mat(0x5c646a),dark=mat(0x1f2427),black=mat(0x090c10),silver=mat(0xabb5bc);
+  const light=new T.MeshBasicMaterial({color:0xc0fa68});
+  const green=mat(0x93cf36),white=mat(0xe8eddf);
+  const boxGeo=new T.BoxGeometry(),disc=new T.CylinderGeometry(1,1,1,24);
+  function place(parent,geo,material,x,y,z){
+    const m=new T.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m;
+  }
+  function box(parent,m,x,y,z,w,h,d){
+    const obj=place(parent,boxGeo,m,x,y,z);obj.scale.set(w,h,d);return obj;
+  }
+  function round(parent,m,x,y,z,r,depth){
+    const obj=place(parent,disc,m,x,y,z);obj.scale.set(r,depth,r);obj.rotation.x=Math.PI/2;return obj;
+  }
+  function texture(w,h,draw){
+    const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));
+    const map=new T.CanvasTexture(c);map.anisotropy=4;return map;
+  }
+  const vent=new T.MeshPhongMaterial({map:texture(512,256,c=>{
+    c.fillStyle='#444c52';c.fillRect(0,0,512,256);c.fillStyle='#090c0f';
+    for(let j=0;j<26;j++)for(let i=0;i<43;i++){
+      c.beginPath();c.arc(12*i+6*(j%2),j*10,4.9,0,7);c.fill();
+    }
+  })});
+  const label=(parent,s,x,y,z,w,height)=>{
+    const map=texture(384,96,c=>{
+      c.fillStyle='#101414';c.fillRect(0,0,384,96);c.fillStyle='#c0fa68';
+      c.font='bold 58px monospace';c.textAlign='center';c.fillText(s,192,68);
+    });
+    place(parent,new T.PlaneGeometry(w,height),new T.MeshBasicMaterial({map}),x,y,z);
+  };
+  function wire(parent,points,material,r){
+    const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+    place(parent,new T.TubeGeometry(curve,36,r,8,false),material,0,0,0);
+  }
+  // Footing, corner rails and vented top.
+  box(rack,black,0,-1.86,0,4.6,.2,3.25);
+  box(rack,light,0,-1.76,0,4.53,.035,3.17);
+  box(rack,dark,0,-1.68,0,4.56,.13,3.21);
+  for(const x of [-2.04,2.04])for(const z of [-1.35,1.35]){
+    box(rack,steel,x,0,z,.18,3.34,.18);
+    box(rack,black,x,0,z+.095,.09,3.23,.012);
+    for(let j=-6;j<=6;j++)box(rack,steel,x,j*.25,z+.11,.05,.073,.02);
+  }
+  box(rack,dark,0,1.67,0,4.36,.16,3.03);
+  box(rack,steel,0,1.76,0,4.32,.04,2.99);
+  box(rack,black,0,1.79,0,4.02,.035,2.7);
+  box(rack,vent,0,1.81,0,3.91,.018,2.58);
+  for(const x of [-.94,.94]){
+    const fan=group(rack);fan.position.set(x,1.83,0);fan.rotation.x=-Math.PI/2;
+    round(fan,black,0,0,0,.84,.04);
+    const rotor=group(fan); rotors.push(rotor);
+    for(let j=0;j<9;j++){
+      const g=group(rotor);g.rotation.z=j*Math.PI*2/9;
+      const blade=round(g,steel,.42,0,.04,.32,.022);blade.scale.z=.126;blade.rotation.y=.31;
+    }
+    round(fan,dark,0,0,.074,.24,.08);
+    for(const radius of [.3,.45,.6,.75,.81])place(fan,new T.TorusGeometry(radius,.014,6,44),radius===.81?light:dark,0,0,.122);
+    for(let j=0;j<2;j++)box(fan,black,0,0,.13,.037,1.6,.03).rotation.z=.78+1.57*j;
+    round(fan,light,0,0,.156,.084,.022);
+  }
+  for(let i=0;i<4;i++){
+    const tray=group(rack);trays.push(tray);tray.position.y=1.12-i*.74;
+    box(tray,steel,0,0,0,3.8,.655,2.68);
+    box(tray,dark,0,0,1.36,3.82,.64,.105);
+    box(tray,vent,.33,0,1.423,2.87,.5,.024);
+    box(tray,black,-1.39,0,1.44,.84,.5,.065);
+    label(tray,names[i],-1.39,.04,1.482,.71,.233);
+    box(tray,light,-1.4,-.15,1.49,.49,.018,.02);
+    for(const x of [-1.83,1.83]){
+      round(tray,silver,x,.21,1.433,.043,.042);
+      round(tray,silver,x,-.21,1.433,.043,.042);
+    }
+    for(let j=0;j<6;j++){
+      const x=-.78+j*.307;
+      box(tray,steel,x,0,1.46,.27,.265,.06);
+      box(tray,black,x,0,1.495,.213,.19,.02);
+      box(tray,j%3===i%3?light:steel,x,.192,1.47,.09,.027,.042);
+    }
+    for(let j=0;j<3;j++){
+      box(tray,black,1.015+j*.22,0,1.46,.165,.45,.11);
+      box(tray,steel,1.015+j*.22,.02,1.53,.11,.26,.03);
+      box(tray,light,1.015+j*.22,-.16,1.53,.07,.032,.04);
+    }
+    round(tray,light,1.68,0,1.46,.058,.048);
+    for(const sign of [-1,1]){
+      box(tray,vent,sign*1.911,0,0,.02,.5,2.38);
+      box(tray,black,sign*1.93,0,-.77,.02,.52,.13);
+    }
+    box(tray,black,0,0,-1.36,3.65,.52,.04);
+    box(tray,vent,0,0,-1.4,3.49,.41,.04);
+    const x=-.78+i*.307;
+    box(tray,i%2?white:green,x,0,1.61,.17,.145,.24);
+    wire(tray,[[x,0,1.68],[x,-.08,1.97],[x-.42,-.32,2.13],[-2.14,-.34,1.99],[-2.58,-.16,1.24],[-2.49,0,-.6],[-2.2,0,-1.73],[-1,0,-1.47]],i%2?white:green,.046);
+  }
+  for(let i=0;i<4;i++)wire(rack,[[2.06,1.55,.95-i*.26],[2.38,1.17,.97-i*.26],[2.46,-.54,.48-i*.26],[2.07,-1.55,.46-i*.26]],i===1?green:black,.067);
+  scene.add(new T.HemisphereLight(0xf5faff,0x969ba4,1.12));
+  for(const [x,y,z,col,power] of [[3,7,5,0xffffff,.87],[-5,3,-4,0xccff76,1.4],[5,1,-4,0xc4defe,.61]]){
+    const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l);
+  }
+  let spin=-.57,active=0,frame,drag;
+  const depths=[.5,0,0,0];
+  function draw(){
+    rack.rotation.y=spin;
+    trays.forEach((t,i)=>t.position.z=depths[i]);
+    renderer.render(scene,camera);
+  }
+  function animate(target){
     cancelAnimationFrame(frame);
-    const start=performance.now(), from=angle, old=levels;
-    function step(time){
-      const t=reduced.matches?1:Math.min(1,(time-start)/380);
-      const ease=1-(1-t)**3;
-      angle=from+(target-from)*ease;
-      levels=old.map((v,j)=>v+(Number(index===j)-v)*ease);
-      render();
-      if(t<1) frame=requestAnimationFrame(step);
+    const start=performance.now(),from=spin,old=depths.slice();
+    function tick(now){
+      const t=reduced.matches?1:Math.min(1,(now-start)/620);
+      const f=t*t*(3-2*t);
+      rotors.forEach(r=>r.rotation.z=f*Math.PI*2);
+      spin=from+(target-from)*f;
+      depths.forEach((v,i)=>depths[i]=old[i]+((i===active ? .5 : 0)-old[i])*f);
+      draw();
+      if(t<1)frame=requestAnimationFrame(tick);
     }
-    frame=requestAnimationFrame(step);
+    frame=requestAnimationFrame(tick);
   }
-  function select(i,animate=true) {
-    selected=i;
-    keys.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-    links.forEach(link=>link.hidden=!link.dataset.lab.includes(slugs[i]));
-    if(animate)move([-.58,.52,-.32][i],i);
-  }
-  keys.forEach((b,i)=>b.onclick=()=>select(i));
-  document.querySelector('#rotate').onclick=()=>move(angle < 0 ? .64 : -.64,selected);
+  select=i=>{active=i;animate([-.57,.36,-.26,.58][i])};
+  rotate.onclick=()=>animate(spin+Math.PI/2);
   canvas.onpointerdown=e=>{
-    cancelAnimationFrame(frame);
-    canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,angle};
+    cancelAnimationFrame(frame);canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,spin};
   };
   canvas.onpointermove=e=>{
     if(!drag)return;
-    angle=Math.max(-1.05,Math.min(1.05,drag.angle+(e.clientX-drag.x)*.009));
-    render();
+    spin=drag.spin+(e.clientX-drag.x)*.012;
+    cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
   };
-  canvas.onlostpointercapture=()=>{drag=null;move(angle,selected)};
-  select(0,false);
+  canvas.onlostpointercapture=()=>{drag=null;animate(spin)};
   new ResizeObserver(()=>{
-    const width=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
-    if(!width)return;
-    canvas.width=width;canvas.height=Math.round(width*376/560);
-    render();
+    const w=canvas.clientWidth;
+    if(!w)return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+    renderer.setSize(w,w*460/600,false);
+    draw();
   }).observe(canvas);
+  if(!reduced.matches){spin=-.95;depths[0]=0;animate(-.57)}
+  canvas.addEventListener('webglcontextrestored',draw);
 })();

@@ -1,10 +1,30 @@
-![Jaren Bailón · AngheloBR · Debian, KVM y Linux](./banner.svg)
+![Jaren Bailon · AngheloBR · Debian, KVM y Linux](./banner.jpg)
+
+<p align="center">
+  <a href="https://anghelobr.github.io/"><strong>Portafolio</strong></a> &nbsp; · &nbsp;
+  <a href="#cuaderno-de-laboratorio">Laboratorios</a> &nbsp; · &nbsp;
+  <a href="#herramientas-que-uso">Herramientas</a> &nbsp; · &nbsp;
+  <a href="#ruta-de-aprendizaje">Aprendizaje</a>
+</p>
 
 ## Mi laboratorio cabe en una laptop
 
 Terminé los estudios de **Redes y Seguridad Informática** y tengo pendiente la titulación. Busco mi primera oportunidad en **administración de servidores Linux**, en un puesto junior o de prácticas.
 
 Uso Fedora con X11 y bspwm. Dentro de KVM levanto máquinas Debian para practicar, revisar servicios y documentar qué hice cuando algo falla.
+
+<details>
+<summary><strong>Cómo está montado mi laboratorio</strong></summary>
+
+| Componente | Mi configuración |
+| --- | --- |
+| Equipo | Lenovo IdeaPad 1 15ACL7 · Ryzen 7 5700U |
+| Sistema anfitrión | Fedora · X11 · bspwm |
+| Virtualización | KVM · antes utilicé VirtualBox y VMware |
+| Máquinas de práctica | Debian · APT · systemd |
+| Programación | Python básico a intermedio · fundamentos de Bash, Git y Rust |
+
+</details>
 
 ### Cuaderno de laboratorio
 
@@ -16,6 +36,15 @@ Uso Fedora con X11 y bspwm. Dentro de KVM levanto máquinas Debian para practica
 | ¿Cómo comparto archivos en la red local? | [NAS con Samba](https://anghelobr.github.io/lab-004-nas.html) |
 | ¿Dónde configuro los repositorios de APT? | [sources.list para Debian 13](https://anghelobr.github.io/debian-13-sources.html) |
 
+<details>
+<summary><strong>Una práctica por dentro · Cuando Debian deja de resolver nombres</strong></summary>
+
+El error `Temporary failure in name resolution` aparece al intentar actualizar paquetes. En esta práctica reviso qué servidor DNS usa el sistema, documento una corrección temporal en `/etc/resolv.conf` y explico cómo mantener la configuración con `systemd-resolved`.
+
+[Leer la práctica 001 →](https://anghelobr.github.io/lab-001-dns.html)
+
+</details>
+
 ### Herramientas que uso
 
 Estoy empezando con **Rust**. Usé IA para generar el código de estas herramientas y las probé en mi entorno para resolver necesidades concretas.
@@ -25,11 +54,11 @@ Estoy empezando con **Rust**. Usé IA para generar el código de estas herramien
 - [**nodirt**](https://github.com/AngheloBR/nodirt-tui) · Bloquear el teclado y el ratón mientras los limpio en X11.
 - [**nostray**](https://github.com/AngheloBR/nostray-tui) · Registrar sesiones de concentración en la terminal.
 
-### Lo que estoy aprendiendo
+### Ruta de aprendizaje
 
-Tengo una base de Linux y Python de nivel básico a intermedio. Sigo practicando Bash, Git y Rust. Antes de KVM usé VirtualBox y VMware.
-
-Mi próximo objetivo es construir una red virtual con Debian como router y entender cómo trabajan DHCP, DNS y NAT. Más adelante quiero comparar APT en Debian con DNF en Rocky Linux o AlmaLinux.
+- **Ahora** · Practico la administración de Debian y sigo aprendiendo Python, Bash y Rust.
+- **Siguiente laboratorio** · Quiero montar una red virtual con Debian como router y estudiar qué ocurre desde que un cliente pide una dirección por DHCP hasta que resuelve un nombre por DNS.
+- **Después** · Practicar NAT y comparar la gestión de paquetes con APT en Debian y DNF en Rocky Linux o AlmaLinux.
 
 <details>
 <summary>English · About me</summary>

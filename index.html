@@ -2,10 +2,10 @@
 layout: base
 lang: es
 i18n: true
-title: "Jaren Bailón · Linux Homelab"
+title: "Jaren Bailon · Linux Homelab"
 description: "Mi laboratorio virtual de servidores Debian en KVM, prácticas de Linux y herramientas de terminal."
 css: [/assets/home.css]
-js: [/assets/site.js, /assets/home.js, /assets/rack.js]
+js: [/assets/site.js, /assets/home.js, /assets/lib/react.production.min.js, /assets/lib/react-dom.production.min.js, /assets/vendor/three.r128.min.js, /assets/rack.js]
 ---
 <div class="shell">
 <header>
@@ -17,35 +17,34 @@ js: [/assets/site.js, /assets/home.js, /assets/rack.js]
 <section class="hero">
 <div class="intro">
 <small><span class="dot"></span><span data-en="Open to junior roles and internships">Busco empleo junior o prácticas</span></small>
-<h1>Jaren<br>Bailón<span>.</span></h1>
+<h1>Jaren<br>Bailon<span>.</span></h1>
 <h2 data-en="Linux server administration">Administración de servidores Linux</h2>
-<p data-en="My lab fits on a laptop. I run Debian guests on Fedora with KVM and document how I set up services and troubleshoot problems.">Mi laboratorio cabe en una laptop. Uso KVM en Fedora para levantar máquinas Debian y documentar cómo configuro servicios y resuelvo fallos.</p>
+<p data-en="My lab fits on a laptop. I run Debian guests on Fedora with KVM and document how I set up services and troubleshoot problems.">Mi laboratorio cabe en una laptop. Creo máquinas virtuales Debian con KVM en Fedora y documento cómo configuro servicios y resuelvo fallos.</p>
 <a class="primary" href="#labs" data-en="Explore labs ↓">Explorar laboratorios ↓</a><a href="#about" data-en="My background">Mi formación</a>
 </div>
 <figure>
 <div class="panel">
-<div class="bar"><span>01 / VIRTUAL RACK</span><button id="rotate" aria-label="Girar / Rotate">↻ 3D</button></div>
-<canvas width="560" height="376" role="img" aria-label="Modelo 3D conceptual del laboratorio virtual / Virtual lab model"></canvas>
-<div class="bar hint"><span data-en="Drag to rotate">Arrastra para girar</span><span>FEDORA / KVM</span></div>
+<div class="bar"><span>AB / 01 &nbsp; · &nbsp; KVM</span><button id="rotate" aria-label="Girar / Rotate">↻ 360°</button></div>
+<div id="stage"><canvas width="600" height="460" role="img" aria-label="Rack de laboratorio interactivo / Interactive rack"></canvas></div>
+<div class="bar hint"><span data-en="Drag to rotate">Arrastra para girar</span><span id="mode">3D</span></div>
 </div>
-<figcaption>
-<button data-node="0" aria-pressed="true">DNS</button><button data-node="1" aria-pressed="false">VPN</button><button data-node="2" aria-pressed="false">NAS</button>
-{% for l in site.labs %}<a data-lab="{{ l.url }}" href="{{ l.url | relative_url }}" hidden data-en="Read lab ↗">Abrir práctica ↗</a>{% endfor %}
-</figcaption>
+<figcaption id="rack-nav"></figcaption>
 </figure>
 </section>
 <section class="block" id="labs">
 <small>01 / DEBIAN</small>
 <div class="row"><h2 data-en="Lab notebook">Cuaderno de laboratorio</h2><input type="search" aria-label="Buscar / Search" placeholder="Buscar DNS, VPN, Samba…"></div>
 <p class="note" data-en="Articles are written in Spanish.">Artículos en español.</p>
-{% assign cards = site.labs | sort: 'card_order' %}
+{% assign cards = site.labs | sort: 'order' %}
+<div class="cards">
 {% for l in cards %}
 <a class="entry" href="{{ l.url | relative_url }}" data-tags="{{ l.card_tags | join: ' ' | escape }}">
-<code>{{ l.card_type | escape }}</code>
+<code>{{ l.card_type | escape }}</code><i>↗</i>
 <h3 data-en="{{ l.card_title | escape }}">{{ l.card_title_es | default: l.card_title | escape }}</h3>
-<p data-en="{{ l.card_desc | escape }}">{{ l.card_desc_es | default: l.card_desc | escape }}</p><i>↗</i>
+<p data-en="{{ l.card_desc | escape }}">{{ l.card_desc_es | default: l.card_desc | escape }}</p><span class="tags">{{ l.card_tags | join: "  /  " | escape }}</span>
 </a>
 {% endfor %}
+</div>
 <p role="status" hidden data-en="No results. Try Debian or DNS.">Sin resultados. Prueba con Debian o DNS.</p>
 </section>
 <section class="block" id="tools">
