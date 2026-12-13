@@ -1,12 +1,12 @@
 ---
-title: "Lab 001 · Fix DNS Debian — Jaren Bailon"
+title: "DNS en Debian — Jaren Bailon"
 description: "Cómo resolver el error Temporary failure in name resolution configurando /etc/resolv.conf con servidores DNS públicos seguros."
 order: 1
-nav_title: "Lab 001 · Fix DNS"
+nav_title: "Lab 001 · DNS en Debian"
 crumb: "Lab 001"
-badge: "LAB 001 · Networking"
-heading: "<span class=\"accent\">Fix DNS</span> en Debian"
-intro: "Cómo resolver el error <code>Temporary failure in name resolution</code> configurando <code>/etc/resolv.conf</code> con servidores DNS públicos seguros."
+badge: "LAB 001 · Redes"
+heading: "Resolver fallos de <span class=\"accent\">DNS</span> en Debian"
+intro: "Cuando APT no encuentra deb.debian.org, revisa la resolución de nombres y comprueba qué servicio administra el archivo <code>resolv.conf</code>."
 card_order: 3
 card_flagship: false
 card_type: "Lab 001"
@@ -15,8 +15,8 @@ card_filters: "debian lab dns networking"
 card_tags: ["debian", "dns", "networking"]
 card_title: "Fix DNS on Debian"
 card_desc: "Resolving “Temporary failure in name resolution” with a sane /etc/resolv.conf, and the permanent fix with systemd-resolved."
-card_title_es: "Arreglar DNS en Debian"
-card_desc_es: "Resolver “Temporary failure in name resolution” con un /etc/resolv.conf sano, y la solución permanente con systemd-resolved."
+card_title_es: "DNS en Debian"
+card_desc_es: "Diagnostica el error de resolución de nombres de APT y revisa la configuración de systemd-resolved."
 ---
 
 ## <span class="step-num">01</span> Síntoma

@@ -40,8 +40,8 @@ input::placeholder{color:var(--dim)}
 .note{font-size:14px;margin-bottom:24px}
 [hidden]{display:none!important}
 .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.cards .entry{grid-column:span 2;position:relative;display:flex;align-items:flex-start;flex-direction:column;gap:16px;padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel-2),var(--panel) 65%);transition:transform .24s,border-color .24s}
-.cards .entry:nth-child(-n+2){grid-column:span 3}
+.cards .entry{grid-column:span 3;position:relative;display:flex;align-items:flex-start;flex-direction:column;gap:16px;padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel-2),var(--panel) 65%);transition:transform .24s,border-color .24s}
+
 .cards .entry:hover{transform:translateY(-4px);border-color:var(--accent)}
 .entry h3{margin-top:16px}
 .entry i{position:absolute;right:24px;top:22px}

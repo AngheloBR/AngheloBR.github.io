@@ -1,34 +1,59 @@
-/* lab.js — builds a sticky side index from the article's h2 headings (wide screens only). */
-(function () {
-    const heads = Array.from(document.querySelectorAll('.content > h2'));
-    if (heads.length < 3) return;
-    const es = document.documentElement.lang === 'es';
-    const nav = document.createElement('nav');
-    nav.className = 'side-toc';
-    nav.setAttribute('aria-label', es ? 'Contenido' : 'Contents');
-    nav.innerHTML = '<div class="side-toc-title">' + (es ? 'En esta página' : 'On this page') + '</div>';
-    const links = heads.map((h, i) => {
-        if (!h.id) h.id = 's-' + (i + 1);
-        const a = document.createElement('a');
-        a.href = '#' + h.id;
-        const c = h.cloneNode(true); c.querySelectorAll('.step-num').forEach(n => n.remove());
-        a.textContent = c.textContent.trim();
-        nav.appendChild(a);
-        return a;
+(() => {
+  const article=document.querySelector('.manual article');
+  if(!article)return;
+  const headings=[...article.querySelectorAll('h2')];
+  const chapters=document.querySelector('#chapters');
+  const details=chapters.querySelector('details');
+  const compact=matchMedia('(max-width:920px)');
+  details.open=!compact.matches;
+  compact.addEventListener('change',()=>details.open=!compact.matches);
+  const links=headings.map((section,i)=>{
+    section.id ||= 'seccion-'+(i+1);
+    const link=document.createElement('a');
+    link.href='#'+section.id;
+    link.dataset.n=String(i+1).padStart(2,'0');
+    const title=section.cloneNode(true);
+    title.querySelector('.step-num')?.remove();
+    link.textContent=title.textContent.trim();
+    link.addEventListener('click',()=>{if(compact.matches)details.open=false});
+    chapters.querySelector('nav').append(link);
+    return link;
+  });
+  chapters.hidden=!headings.length;
+  for(const pre of article.querySelectorAll('pre')){
+    const block=document.createElement('div'),bar=document.createElement('div');
+    const title=document.createElement('span');
+    const code=pre.querySelector('code');
+    const type=(code?.className+' '+pre.parentElement.className).match(/language-([\w-]+)/)?.[1];
+    const text=code?.textContent||'';
+    const formats={bash:'Bash',ini:'systemd',text:'Consola',properties:'server.properties'};
+    title.textContent=formats[type]||(/^\s*(sudo|lsblk|# .*\n(?:sudo|lsblk)|systemctl)/.test(text)?'Terminal':'Código');
+    block.className='snippet';
+    bar.className='toolbar';
+    pre.before(block);
+    bar.append(title);
+    const button=pre.querySelector('.copy-btn');
+    if(button)bar.append(button);
+    block.append(bar,pre);
+  }
+  const progress=document.querySelector('#read-progress');
+  const count=chapters.querySelector('summary span');
+  let scheduled=false;
+  function update(){
+    scheduled=false;
+    const limit=document.documentElement.scrollHeight-innerHeight;
+    const ratio=limit>0?Math.max(0,Math.min(1,scrollY/limit)):1;
+    progress.style.transform='scaleX('+ratio+')';
+    let current=0;
+    headings.forEach((el,i)=>{if(el.getBoundingClientRect().top<=innerHeight*.32||ratio>=.999)current=i});
+    links.forEach((link,i)=>{
+      if(i===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
     });
-    document.body.appendChild(nav);
-    document.body.classList.add('has-toc');
-    nav.classList.add('ready');
-
-    // Active item = last heading that has scrolled past 30% of the viewport.
-    let ticking = false;
-    function update() {
-        ticking = false;
-        const line = window.innerHeight * .3;
-        let active = 0;
-        heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) active = i; });
-        links.forEach((a, i) => a.classList.toggle('active', i === active));
-    }
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    count.textContent=(current+1)+' / '+links.length;
+  }
+  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  update();
 })();

@@ -12,26 +12,60 @@ js: [/assets/site.js, /assets/lab.js]
 {%- assign next_i = i | plus: 1 -%}
 {% include nav-lab.html %}
 
-<main>
+<main class="manual">
     <div class="container">
-        <header class="page-header">
-            <nav class="breadcrumb">
-                <a href="{{ '/' | relative_url }}">Inicio</a>
-                <span>›</span>
-                <a href="{{ '/#labs' | relative_url }}">Labs</a>
-                <span>›</span>
-                <span>{{ page.crumb }}</span>
-            </nav>
-            <div class="lab-badge">{{ page.badge }}</div>
-            <h1 class="page-title">{{ page.heading }}</h1>
-            <p class="page-desc">{{ page.intro }}</p>
-            <div class="page-lang">Escrito en español · Written in Spanish</div>
+        <div id="read-progress" aria-hidden="true"></div>
+        <nav class="trail" aria-label="Ubicación">
+            <a href="{{ '/#labs' | relative_url }}">Laboratorios</a><span>/</span>{{ page.crumb }}
+        </nav>
+        <header class="cover">
+          <div>
+            <span class="edition">{{ page.badge | escape }}</span>
+            <h1>{{ page.heading }}</h1>
+            <p>{{ page.intro }}</p>
+            <div class="topics">{% for tag in page.card_tags %}<span>{{ tag | escape }}</span>{% endfor %}</div>
+          </div>
+          <svg class="module" aria-hidden="true" viewBox="0 0 360 264">
+            <defs>
+              <pattern id="dots" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 12 0 24 6 12 12Z" fill="none" stroke="currentColor" opacity=".14" stroke-width=".65"/></pattern>
+              <linearGradient id="surface" x2=".85" y2="1"><stop stop-color="#515951"/><stop offset="1" stop-color="#1c211e"/></linearGradient>
+              <g id="plate" stroke="#7e887f" stroke-width="1.1" stroke-linejoin="round">
+                <path d="M-105 0 0 52.5 105 0v19L0 71.5-105 19Z" fill="#181d1a"/>
+                <path d="M0 52.5V71.5L105 19V0Z" fill="#0d100e"/>
+                <path d="M-105 0 0 -52.5 105 0 0 52.5Z" fill="url(#surface)"/>
+                <path stroke-width="4" stroke="#c0fa68" d="M-95 14l5 2.5m5 2.5 5 2.5m5 2.5 5 2.5"/>
+                <path stroke-width="3" d="M20 49v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7m6-10v7"/>
+              </g>
+            </defs>
+            <rect width="360" height="264" fill="url(#dots)"/>
+            <path d="M0 182 52 156 181 220 316 152H360M0 70H35L103 104M259 182 310 208H360" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <g fill="currentColor"><circle cx="52" cy="156" r="4"/><circle cx="310" cy="208" r="4"/><circle cx="316" cy="152" r="4"/></g>
+            <g transform="translate(180 150)">
+              <use href="#plate"/>
+              <path d="M-99-14 0 35 99-14V-6L0 43-99-6Z" fill="#c0fa68"/>
+              <use href="#plate" y="-36"/>
+              <g class="float"><use href="#plate" y="-72"/>
+              <g transform="translate(0 -72) scale(1 .68)" fill="none" stroke="#c0fa68" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                {% case page.crumb %}
+                {% when 'Lab 001' %}<circle r="32"/><ellipse rx="14" ry="32"/><path d="M-32 0H32M-27-16H27M-27 16H27"/>
+                {% when 'Lab 002' %}<path d="M-6 15-15 24a16 16 0 0 1-23-23L-20-17a16 16 0 0 1 23 0M6-15 15-24a16 16 0 0 1 23 23L20 17a16 16 0 0 1-23 0M-15 10 15-10"/>
+                {% when 'Lab 003' %}<path d="M0-34 31-22V0Q28 24 0 36Q-28 24-31 0V-22ZM-13-2-4 9 15-12"/>
+                {% when 'Lab 004' %}<ellipse cy="-20" rx="31" ry="12"/><path d="M-31-20V20a31 12 0 0 0 62 0V-20M-31 0a31 12 0 0 0 62 0"/>
+                {% when 'Lab 005' %}<path d="M0-37 35-17V17L0 37-35 17V-17ZM-35-17 0 3 35-17M0 3V37M-17-27 18-7V10"/>
+                {% else %}<path d="M-35-2H35V30H-35ZM-28-29H28V-2M-10 11H10M-16-16H16"/>
+                {% endcase %}
+              </g></g>
+            </g>
+          </svg>
         </header>
-
-        <div class="content">
+        <div class="reading">
+          <aside id="chapters" hidden>
+            <details open><summary>En esta práctica <span></span></summary><nav aria-label="Secciones"></nav></details>
+          </aside>
+          <article class="content">
 {{ content }}
+          </article>
         </div>
-
         <nav class="lab-nav">
 {%- if i > 0 %}
             {%- assign p = labs[prev_i] %}
@@ -63,3 +97,4 @@ js: [/assets/site.js, /assets/lab.js]
 </main>
 
 {% include footer-lab.html %}
+

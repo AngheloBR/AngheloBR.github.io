@@ -1,12 +1,12 @@
 ---
-title: "Lab 003 · Hardening Debian — Jaren Bailon"
+title: "Seguridad de Debian 13 — Jaren Bailon"
 description: "Checklist de seguridad para un servidor Debian recién instalado: usuario sudo, SSH seguro, firewall UFW, Fail2Ban y actualizaciones automáticas."
 order: 3
-nav_title: "Lab 003 · Hardening"
+nav_title: "Lab 003 · Seguridad de Debian 13"
 crumb: "Lab 003"
-badge: "LAB 003 · Security"
-heading: "<span class=\"accent\">Hardening</span> Debian 13"
-intro: "Checklist de seguridad para un servidor Debian recién instalado: usuario sudo, SSH seguro, firewall UFW, Fail2Ban y actualizaciones automáticas."
+badge: "LAB 003 · Seguridad"
+heading: "Seguridad inicial de <span class=\"accent\">Debian 13</span>"
+intro: "Prepara un servidor recién instalado. Crea una cuenta de administración y revisa SSH, UFW, Fail2Ban y las actualizaciones."
 card_order: 1
 card_flagship: true
 card_type: "Lab 003"
@@ -15,8 +15,8 @@ card_filters: "debian lab security hardening"
 card_tags: ["debian", "security", "hardening"]
 card_title: "Hardening Debian"
 card_desc: "Initial hardening checklist for a Debian 13 server: users, sudo, SSH, firewall and automatic updates."
-card_title_es: "Hardening Debian"
-card_desc_es: "Checklist inicial de hardening para un servidor Debian 13: usuarios, sudo, SSH, firewall y actualizaciones automáticas."
+card_title_es: "Seguridad de Debian 13"
+card_desc_es: "Revisa usuarios, acceso SSH, cortafuegos y actualizaciones automáticas en una instalación nueva."
 ---
 
 ## <span class="step-num">Resumen</span> Checklist de seguridad

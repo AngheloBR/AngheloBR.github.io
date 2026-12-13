@@ -1,12 +1,12 @@
 ---
-title: "Lab 004 · NAS casero — Jaren Bailon"
+title: "NAS con Samba — Jaren Bailon"
 description: "Montar un NAS sencillo y funcional usando Debian y Samba para compartir archivos en tu red local, sin pagar por hardware especializado."
 order: 4
-nav_title: "Lab 004 · Home NAS"
+nav_title: "Lab 004 · NAS con Samba"
 crumb: "Lab 004"
-badge: "LAB 004 · Storage"
-heading: "<span class=\"accent\">NAS casero</span> con Debian + Samba"
-intro: "Montar un NAS sencillo y funcional usando Debian y Samba para compartir archivos en tu red local, sin pagar por hardware especializado."
+badge: "LAB 004 · Almacenamiento"
+heading: "Un NAS casero con <span class=\"accent\">Samba</span>"
+intro: "Prepara un disco para compartir archivos desde Debian y comprueba el acceso con otra máquina de tu red local."
 card_order: 4
 card_flagship: false
 card_type: "Lab 004"
@@ -15,8 +15,8 @@ card_filters: "debian lab networking nas storage"
 card_tags: ["debian", "samba", "storage"]
 card_title: "Home NAS"
 card_desc: "A simple NAS with Debian + Samba to share files across your LAN and homelab."
-card_title_es: "NAS casero"
-card_desc_es: "Un NAS simple con Debian + Samba para compartir archivos en tu red local y homelab."
+card_title_es: "NAS con Samba"
+card_desc_es: "Monta un disco en Debian, asigna permisos y accede a una carpeta compartida desde la red local."
 ---
 
 ## <span class="step-num">01</span> Preparar el disco de almacenamiento

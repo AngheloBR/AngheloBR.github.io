@@ -1,13 +1,13 @@
 ---
-title: "Debian 13 sources.list — Jaren Bailon"
+title: "sources.list para Debian 13 — Jaren Bailon"
 description: "Configuración recomendada de /etc/apt/sources.list para Debian 13 Trixie. Incluye repositorios principales, seguridad, actualizaciones y backports."
-order: 5
-nav_title: "Debian 13 sources.list"
+order: 6
+nav_title: "sources.list para Debian 13"
 crumb: "Debian 13 sources.list"
 badge: "Config · APT"
-heading: "<span class=\"accent\">Debian 13</span> sources.list"
-intro: "Configuración recomendada de <code>/etc/apt/sources.list</code> para Debian 13 Trixie. Incluye repositorios principales, seguridad, actualizaciones y backports."
-card_order: 5
+heading: "Repositorios de <span class=\"accent\">Debian 13</span>"
+intro: "Revisa las fuentes de paquetes de Trixie y distingue los repositorios principales, de seguridad y de backports."
+card_order: 6
 card_flagship: false
 card_type: "Config"
 card_is_lab: false
@@ -16,12 +16,12 @@ card_tags: ["debian", "apt"]
 card_title: "Debian 13 sources.list"
 card_desc: "Recommended /etc/apt/sources.list for Trixie: main, contrib, non-free, firmware and backports."
 card_title_es: "sources.list para Debian 13"
-card_desc_es: "/etc/apt/sources.list recomendado para Trixie: main, contrib, non-free, firmware y backports."
+card_desc_es: "Consulta las fuentes de APT para Debian Trixie y cuándo usar cada repositorio."
 ---
 
 ## <span class="step-num">Configuración</span> /etc/apt/sources.list
 
-Copia y pega esta configuración en `/etc/apt/sources.list`. Cubre todas las fuentes necesarias para un servidor Debian 13 bien mantenido:
+Antes de editar, revisa `/etc/apt/sources.list.d/debian.sources`. Si ya contiene las mismas fuentes en formato deb822, conserva esa configuración para evitar entradas duplicadas. El ejemplo siguiente usa el formato tradicional de `/etc/apt/sources.list`.
 
 ```
 # =============================================

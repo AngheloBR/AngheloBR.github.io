@@ -40,10 +40,18 @@
         btn.addEventListener('click', () => {
             const code = pre.querySelector('code');
             const text = (code ? code.innerText : pre.innerText).trim();
-            navigator.clipboard.writeText(text).then(() => {
+            Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(() => {
                 btn.textContent = copyLabel[1];
                 btn.classList.add('done');
                 setTimeout(() => { btn.textContent = copyLabel[0]; btn.classList.remove('done'); }, 1800);
+            }).catch(()=>{
+                const range=document.createRange();
+                range.selectNodeContents(code||pre);
+                const selection=window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                btn.textContent=root.lang==='es'?'Seleccionado':'Selected';
+                setTimeout(()=>btn.textContent=copyLabel[0],1800);
             });
         });
         pre.appendChild(btn);

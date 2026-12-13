@@ -1,12 +1,12 @@
 ---
-title: "Lab 002 · VPN WireGuard — Jaren Bailon"
+title: "VPN con WireGuard — Jaren Bailon"
 description: "Túnel WireGuard punto a punto entre tu PC y un VPS con IP pública. Ideal para saltarse CGNAT o acceder a servicios del servidor de forma segura."
 order: 2
-nav_title: "Lab 002 · VPN WireGuard"
+nav_title: "Lab 002 · VPN con WireGuard"
 crumb: "Lab 002"
-badge: "LAB 002 · VPN"
-heading: "<span class=\"accent\">VPN WireGuard</span> PC → VPS"
-intro: "Túnel WireGuard punto a punto entre tu PC y un VPS con IP pública. Ideal para saltarse CGNAT o acceder a servicios del servidor de forma segura."
+badge: "LAB 002 · Redes"
+heading: "Una VPN con <span class=\"accent\">WireGuard</span>"
+intro: "Conecta tu equipo a un VPS mediante un túnel privado y comprueba que los dos extremos se comunican."
 card_order: 2
 card_flagship: false
 card_type: "Lab 002"
@@ -15,8 +15,8 @@ card_filters: "debian lab security networking vpn wireguard"
 card_tags: ["debian", "wireguard", "vpn"]
 card_title: "VPN PC → VPS with WireGuard"
 card_desc: "A direct WireGuard tunnel from your PC to a public-IP VPS. No router involved."
-card_title_es: "VPN PC → VPS con WireGuard"
-card_desc_es: "Túnel WireGuard directo desde tu PC a un VPS con IP pública. Sin depender del router."
+card_title_es: "VPN con WireGuard"
+card_desc_es: "Configura los dos extremos de un túnel entre tu equipo y un VPS con IP pública."
 ---
 
 ## <span class="step-num">01</span> Topología
